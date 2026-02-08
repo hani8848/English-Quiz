@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مشروع الإنجليزي - أجوان السهلي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background: #fff0f5; 
+            background-image: radial-gradient(#ffc0cb 0.5px, transparent 0.5px);
+            background-size: 20px 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+        .quiz-card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 30px; 
+            box-shadow: 0 15px 35px rgba(255, 182, 193, 0.4); 
+            width: 90%; 
+            max-width: 600px; 
+            text-align: center; 
+            border: 3px solid #ffb6c1;
+            position: relative;
+        }
+        .quiz-card::before {
+            content: '🌸';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 30px;
+        }
+        .header { 
+            background: #ff69b4; 
+            color: white; 
+            padding: 20px; 
+            border-radius: 20px; 
+            margin-bottom: 25px; 
+        }
+        .btn-main { 
+            background: #ff1493; 
+            color: white; 
+            border: none; 
+            padding: 15px 30px; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            font-size: 18px; 
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-main:hover { background: #db0e7d; transform: scale(1.05); }
+        .question-text { 
+            font-size: 20px; 
+            margin: 25px 0; 
+            direction: ltr; 
+            color: #4b0082; 
+            white-space: pre-line; 
+            text-align: left; 
+            padding: 15px;
+            background: #fff9fb;
+            border-radius: 15px;
+            border-left: 5px solid #ff69b4;
+        }
+        .options-grid { display: grid; gap: 12px; }
+        .opt-btn { 
+            background: white; 
+            border: 2px solid #ffb6c1; 
+            padding: 14px; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            font-size: 17px; 
+            color: #d02090;
+            font-weight: bold;
+        }
+        .opt-btn:hover { background: #fff0f5; border-color: #ff69b4; }
+        #feedback { margin-top: 20px; font-weight: bold; font-size: 20px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <div class="header">
+        <h2 style="margin:0;">✨ مشروع اللغة الإنجليزية ✨</h2>
+        <p style="margin:5px 0 0;">الطالبة: أجوان السهلي | المعلمة: جواهر العوفي</p>
+    </div>
+
+    <div id="start-screen">
+        <h3 style="color:#db7093;">🌸 اختاري مجموعة الأسئلة للبدء:</h3>
+        <div style="display:flex; gap:15px; justify-content:center;">
+            <button class="btn-main" onclick="startQuiz(1)">المجموعة الأولى</button>
+            <button class="btn-main" style="background:#ff69b4" onclick="startQuiz(2)">المجموعة الثانية</button>
+        </div>
+    </div>
+
+    <div id="quiz-area" class="hidden">
+        <h3 id="group-title" style="color:#db7093; border-bottom: 2px dashed #ffb6c1; padding-bottom: 10px;"></h3>
+        <div id="question-text" class="question-text"></div>
+        <div id="options-btns" class="options-grid"></div>
+        <div id="feedback"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2 id="final-msg" style="color: #ff1493; font-size: 28px;"></h2>
+        <p style="font-size: 20px; color: #db7093;">شكراً لمشاركتك 🌸</p>
+        <button class="btn-main" onclick="location.reload()">العودة للرئيسية 🔄</button>
+    </div>
+</div>
+
+<script>
+    const group1 = [
+        { q: "1- A: (What - Where - Why) do you do?\nB: I am a flight attendant.", options: ["What", "Where", "Why"], a: ["What"] },
+        { q: "2- A: (What - Where - Why) do you want to be a doctor?\nB: Because I want to help sick people.", options: ["What", "Where", "Why"], a: ["Why"] },
+        { q: "3- I like Math (and - but - or) I like history.", options: ["and", "but", "or"], a: ["and"] },
+        { q: "4- I like coffee (and - but - or) I don't like tea.", options: ["and", "but", "or"], a: ["but"] },
+        { q: "5- I am sick, (because - so - or) I will take a painkiller.", options: ["because", "so", "or"], a: ["so"] },
+        { q: "6- I want to be an architect (because - so - or) I like to design houses.", options: ["because", "so", "or"], a: ["because"] },
+        { q: "7- A: What (do - does - are) she do?\nB: She (do - does - is) a nurse.", options: ["does / is", "do / does", "are / is"], a: ["does / is"] },
+        { q: "8- A: What (do - does - is) they do?\nB: They are football players.", options: ["do", "does", "is"], a: ["do"] },
+        { q: "9- Yasser (work - works - working) in the bank.", options: ["work", "works", "working"], a: ["works"] },
+        { q: "10- My uncle (drive - drives - driving) a bus.", options: ["drive", "drives", "driving"], a: ["drives"] },
+        { q: "11- Ali and Omar (play - plays - playing) tennis.", options: ["play", "plays", "playing"], a: ["play"] },
+        { q: "12- Mothers (cook - cooks - cooking) the dinner for their children.", options: ["cook", "cooks", "cooking"], a: ["cook"] },
+        { q: "13- Faisal (have - has - is) a red backpack.", options: ["have", "has", "is"], a: ["has"] }
+    ];
+
+    const group2 = [
+        { q: "1- I (am not - doesn't - don't) work in school.", options: ["am not", "doesn't", "don't"], a: ["don't"] },
+        { q: "2- Hani and his cousin (doesn't - don't - isn't) have passports.", options: ["doesn't", "don't", "isn't"], a: ["don't"] },
+        { q: "3- Faisal (have - has - is) a red backpack.", options: ["have", "has", "is"], a: ["has"] },
+        { q: "4- Bassam (drink - drinks - drinking) coffee every day.", options: ["drink", "drinks", "drinking"], a: ["drinks"] },
+        { q: "5- I don't like to watch (frightened - frightening - frighten) films on TV.", options: ["frightened", "frightening", "frighten"], a: ["frightening"] },
+        { q: "6- She is really (depressed - depressing - depress) about the news.", options: ["depressed", "depressing", "depress"], a: ["depressed"] }
+    ];
+
+    let currentQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+
+    function startQuiz(num) {
+        currentQuestions = num === 1 ? group1 : group2;
+        document.getElementById("group-title").innerText = num === 1 ? "المجموعة الأولى" : "المجموعة الثانية";
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-area").classList.remove("hidden");
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = currentQuestions[currentIdx];
+        document.getElementById("question-text").innerText = q.q;
+        const btns = document.getElementById("options-btns");
+        btns.innerHTML = "";
+        document.getElementById("feedback").innerText = "";
+        q.options.forEach(opt => {
+            const b = document.createElement("button");
+            b.className = "opt-btn";
+            b.innerText = opt;
+            b.onclick = () => check(opt);
+            btns.appendChild(b);
+        });
+    }
+
+    function check(choice) {
+        const feedback = document.getElementById("feedback");
+        if(currentQuestions[currentIdx].a.includes(choice)) {
+            score++;
+            feedback.innerText = "✅ إجابة صحيحة";
+            feedback.style.color = "#2ecc71";
+        } else {
+            feedback.innerText = "❌ إجابة خاطئة";
+            feedback.style.color = "#e74c3c";
+        }
+        setTimeout(() => {
+            currentIdx++;
+            if(currentIdx < currentQuestions.length) showQuestion();
+            else end();
+        }, 1200);
+    }
+
+    function end() {
+        document.getElementById("quiz-area").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("final-msg").innerText = `نتيجتك هي: ${score} من ${currentQuestions.length}`;
+    }
+</script>
+</body>
+</html>
